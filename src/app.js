@@ -46,6 +46,9 @@ function createApp() {
   );
   app.use(express.json({ limit: "100kb" }));
 
+  // Lets an uptime monitor check the app without touching the database.
+  app.get("/api/health", (req, res) => res.json({ data: { status: "ok" } }));
+
   app.use("/api/auth", authRoutes);
   app.use("/api/users", userRoutes);
   app.use("/api/notes", noteRoutes);

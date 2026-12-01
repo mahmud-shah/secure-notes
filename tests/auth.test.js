@@ -136,3 +136,10 @@ describe("authenticate", () => {
     await request(app).get("/api/users").set(bearer(token)).expect(403);
   });
 });
+
+describe("health check", () => {
+  it("answers without authentication", async () => {
+    const res = await request(app).get("/api/health").expect(200);
+    expect(res.body).toEqual({ data: { status: "ok" } });
+  });
+});

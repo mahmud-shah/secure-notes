@@ -58,7 +58,7 @@ The live version runs on Render's free web service with a free MongoDB Atlas clu
 3. Set `NODE_ENV=production`, `MONGO_URI`, `JWT_SECRET`, `JWT_EXPIRES_IN` and `TRUST_PROXY=1`. Render provides `PORT` itself.
 4. Create the first admin from your own machine: `MONGO_URI="<atlas uri>" npm run seed:admin`.
 
-The free web service sleeps after 15 minutes without traffic, so the first request after a quiet spell takes about a minute while it wakes up. Run `npm run indexes:verify` against a local MongoDB rather than Atlas: it seeds 16,000 documents, and the free cluster is limited to 100 operations per second and 0.5 GB.
+The free web service sleeps after 15 minutes without traffic, and waking it takes about a minute. A free uptime monitor (UptimeRobot, for example) calling `/api/health` every 5 minutes keeps it awake; one service running all month fits inside Render's 750 free hours. Run `npm run indexes:verify` against a local MongoDB rather than Atlas: it seeds 16,000 documents, and the free cluster is limited to 100 operations per second and 0.5 GB.
 
 ## API
 
@@ -68,6 +68,7 @@ List endpoints take `?page=1&limit=10`. The default limit is 10 and anything abo
 
 | Method | Path                     | Who                  | Notes                                                        |
 | ------ | ------------------------ | -------------------- | ------------------------------------------------------------ |
+| GET    | `/api/health`            | anyone               | Returns `{ data: { status: "ok" } }` for uptime monitors     |
 | POST   | `/api/auth/register`     | anyone               | `{ name, email, password }`, always creates a `user`         |
 | POST   | `/api/auth/login`        | anyone               | `{ email, password }` returns `{ token, user }`              |
 | GET    | `/api/users/me`          | signed in            | Own profile                                                  |
