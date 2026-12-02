@@ -1,6 +1,8 @@
 # Secure Notes
 
-A note-taking API with JWT auth and two roles, plus a small vanilla JS frontend served by the same Express app. It's my submission for the backend take-home task. Most of the effort went into the index plan and the two aggregation endpoints; the frontend is deliberately plain.
+A note-taking API with JWT auth and two roles, plus a small vanilla JS frontend served by the same Express app. It's my submission for the backend take-home task. Most of the effort went into the index plan and the two aggregation endpoints; the frontend is hand-written HTML, CSS and JavaScript with no framework.
+
+Live version: https://notes.tmahmud.tech. Register any account to try notes and posts; admin features need an admin account, which I can share on request.
 
 Stack: Node 20+, Express 5, MongoDB with Mongoose, JWT (jsonwebtoken), bcrypt, zod for validation, helmet, express-rate-limit, pino for logs, Jest + supertest for tests.
 
@@ -179,7 +181,7 @@ The two typefaces, Public Sans for the interface and Newsreader for anything peo
 - Admins read a single note through the same `GET /api/notes/:id` as owners. For everyone else that route only returns their own notes.
 - `limit` above 50 is clamped to 50 rather than rejected. `page` below 1 or non-numeric values are a 400.
 - Unknown query parameters are rejected with 400, same as unknown body fields.
-- Deleting a user removes the user first and then their notes and posts. These aren't in a transaction because that needs a replica set. If the second step failed, the leftover notes and posts would belong to a user who no longer exists and nothing could read them through the API.
+- Deleting a user removes the user first and then their notes and posts. These aren't in a transaction, because transactions need a replica set and I wanted it to run on a plain local MongoDB too. If the second step failed, the leftover notes and posts would belong to a user who no longer exists and nothing could read them through the API.
 - The last-admin check isn't atomic. Two admins demoting each other at the same moment could both succeed. For a single small admin team I accepted that instead of adding a transaction.
 - Interests are stored lowercased, trimmed and de-duplicated, at most 20 per user, each up to 40 characters.
 - The token is kept in `localStorage`. With a strict CSP and no `innerHTML` that's a reasonable trade-off for this task; in production I'd look at an httpOnly cookie with CSRF protection.
